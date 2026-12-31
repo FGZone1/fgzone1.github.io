@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Compuertas High</title>
+<meta name="claude:search" content="Juego de compuertas lógicas en español. Se ponen las entradas de un circuito al azar en 0 o 1 para llevar la salida a 1, con un solo intento. Hay niveles, rondas de cinco circuitos y rondas de cinco tablas de verdad para completar. Usa NOT, AND, OR, NAND, NOR y XOR, con tablas interactivas, expresiones booleanas y teoría. Fondo negro con puntos, cables claros y señal amarilla; los niveles forman una pista que se enciende. Puzzle de lógica digital, logic gates game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark;--strip:#07090b;--bg:#0c1114;--ink:#f2f5f5;--soft:#a9b5ba;--pale:#161e22;--line:#2d393f;--sig:#ffd400;--onsig:#0c1114;--off:#6f7e85;--fill:var(--bg);--bad:#ff7d6b;--lamp:#ffd400;--dots:radial-gradient(circle,#28343a 1.2px,transparent 1.6px) 50% 0/24px 24px;--tec:"Space Grotesk","Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--dots),var(--bg);color:var(--ink);font:400 16px/1.45 Inter,"Segoe UI",sans-serif}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--tec);font-weight:600;line-height:1.1;margin:0}
+button{font:500 16px/1.2 Inter,"Segoe UI",sans-serif;color:var(--ink);border:1.5px solid var(--line);border-radius:4px;background:var(--bg);min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--sig)}
+button:disabled{opacity:.5;cursor:default;border-color:var(--line)}
+:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+.main{background:var(--sig);border-color:var(--sig);color:var(--onsig);font-weight:600}
+/* Inicio */
+#home{display:none}.home #home{display:flex;flex-direction:column;min-height:100%}
+#levels{display:none}.levels #levels{display:block}
+#levels .wrap{max-width:920px}#levels h1{font-size:36px;padding-top:28px}
+#home{position:relative}#bLang{position:absolute;top:12px;right:12px;width:44px;padding:0;z-index:1}
+.wrap{max-width:1080px;margin:auto;padding-inline:20px}
+.hero{flex:1;display:grid;align-items:center}
+.hero .wrap{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:24px;align-items:center;padding-block:28px}
+.hero h1{font-size:clamp(34px,6.4vw,52px);line-height:1}
+.hero p{font-size:17px;max-width:44ch;margin:14px 0 22px}
+.hero svg{width:100%;max-width:310px;margin:auto;display:block}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5em),1fr));gap:10px;max-width:440px}
+.acts button{min-height:52px}.acts .main{grid-column:1/-1;font-size:18px}
+.set{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px;padding-block:34px;border-bottom:1px solid var(--line)}
+.set:last-child{border:0}
+.set h2{font-size:24px}
+.set p{margin:6px 0 10px;color:var(--soft)}
+.sy{display:flex;gap:4px}.sy svg{width:44px;height:56px}
+.lv{display:flex}
+.lv button{flex:0 1 160px;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;background:none;border:0;padding:0 6px;font-weight:400}
+.lv button::before{content:"";position:absolute;top:27px;right:calc(50% + 28px);width:calc(100% - 56px);border-top:2px dashed var(--line)}
+.lv button.lit::before{top:26px;border-top:4px solid var(--sig)}
+.lv button:first-child::before{display:none}
+.lv b{display:grid;place-items:center;width:56px;height:56px;border:2px solid var(--off);border-radius:6px;background:var(--bg);font:600 24px/1 var(--tec);margin-bottom:10px}
+.lv button:hover:enabled b{border-color:var(--sig)}
+.lv span{line-height:1.25}
+.lv small{font-size:14px;color:var(--soft);margin-top:3px}
+.lv .ok b{background:var(--sig);border-color:var(--sig);color:var(--onsig)}
+.lv .now b{border-color:var(--sig);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--sig)}
+.lv .now span{font-weight:600}
+.lv button:disabled{opacity:1;color:var(--off)}.lv button:disabled b{border:2px dashed var(--line)}.lv button:disabled small{color:var(--off)}
+#don{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 14px;padding:10px 16px 18px;color:var(--soft);font-size:15px}
+#don a{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font-weight:500;text-decoration:none}
+#don a:hover{border-color:var(--sig)}
+#don svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#don .hu{stroke:var(--sig)}
+/* Juego */
+#game{display:none}.game{overflow:hidden}.game #game{display:flex;flex-direction:column;height:100%}
+header,footer{padding:6px max(16px,calc(50vw - 440px))}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--strip)}
+footer{background:var(--strip)}
+#lab{flex:1;color:var(--soft);font-size:14px;line-height:1.25}
+#lab b{color:var(--ink);font:600 17px/1.2 var(--tec)}
+#bSnd{width:44px;padding:0;display:grid;place-items:center}#bSnd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#pips{display:flex;gap:5px;flex:none;color:var(--soft);font-size:15px;margin-right:8px}
+#pips i{width:24px;height:10px;border:1.5px solid var(--off)}
+#pips i.y{background:var(--sig);border-color:var(--sig)}
+#pips i.n{background:var(--bad);border-color:var(--bad)}
+#mid{flex:1;min-height:0;display:flex;border-block:1.5px solid var(--line)}
+#stage{flex:1;position:relative;background:var(--dots),var(--bg)}
+#svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.w{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.w.on{stroke:var(--sig);stroke-width:4.5}
+.w.off{stroke:var(--off);stroke-dasharray:2 6}
+.g path,.g circle{fill:var(--fill);stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}
+.g .x{fill:none}
+.g.on path,.g.on circle{stroke:var(--sig)}
+.g.off path,.g.off circle{stroke:var(--off)}
+.g.cut path,.g.cut circle{stroke:var(--bad);stroke-width:4}
+.g text{fill:var(--ink);font-family:Inter,sans-serif;font-weight:600;text-anchor:middle}
+.g.pick{cursor:crosshair}.g.pick path{fill:var(--line)}
+.in{cursor:pointer}
+.in rect{fill:var(--fill);stroke:var(--ink);stroke-width:2}
+.in text{fill:var(--ink);font:600 24px var(--tec);text-anchor:middle}
+.lb{fill:var(--ink);font:600 16px var(--tec)}
+.in.on rect{fill:var(--sig);stroke:var(--sig)}.in.on text{fill:var(--onsig)}
+.in:focus-visible{outline:none}.in:focus-visible rect{stroke-width:5}
+footer{display:flex;align-items:center;gap:20px;padding-block:7px;min-height:62px}
+#msg{flex:1;margin:0;font-size:15px;line-height:1.4}
+#ex{font:500 17px/1.5 var(--tec);padding-top:6px;overflow-x:auto;white-space:nowrap}#ex:empty{display:none}
+#stage #ex{position:absolute;left:max(16px,calc(50vw - 440px));top:6px;max-width:calc(50% - 60px - max(16px,calc(50vw - 440px)))}
+.wide #stage #ex{left:16px;max-width:calc(50% - 76px)}
+.o{display:inline-block;border-top:1.5px solid;padding-top:4px;margin:0 1px;line-height:1.25}
+#bar{display:flex;gap:10px;flex:none}
+#go{flex:1;min-width:150px;font-size:17px}
+#probe[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* Completar la tabla */
+#tt{flex:none;background:var(--strip);border-left:1.5px solid var(--line);padding:8px 10px;overflow-y:auto}
+.wide #stage{margin-left:max(0px,calc(50vw - 440px))}.wide #tt{padding-right:max(10px,calc(50vw - 440px))}
+#tt td{padding:2px 0}#tt th:last-child,#tt td:last-child{width:60px;padding-left:6px}
+#tt button{width:52px;height:clamp(24px,calc(6dvh - 8px),44px);min-height:0;padding:0;border-color:var(--off);font:600 18px var(--tec)}
+#tt button.v1{background:var(--sig);border-color:var(--sig);color:var(--onsig)}
+#tt button.v0{background:var(--line)}
+#tt button.no{background:none;border:2.5px solid var(--bad);color:var(--bad)}
+/* Ventanas */
+dialog{border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:min(520px,calc(100vw - 24px));max-height:calc(100% - 24px);padding:20px;overflow:auto}
+dialog::backdrop{background:#000000b0}
+dialog h2{font-size:26px;margin-bottom:6px}
+dialog p{margin:0 0 14px;color:var(--soft)}
+#dHelp{width:min(920px,calc(100vw - 24px))}
+#hG{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));column-gap:32px}
+.gate{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:14px;padding:14px 0;border-top:1.5px solid var(--line)}
+.gate svg{width:78px;height:117px}
+.gate h3{font-size:19px}
+.gate .fx{font:500 17px/1.4 var(--tec);color:var(--sig);margin:6px 0}
+.gate p{font-size:15px;margin:0 0 8px}
+.gate .sw{display:flex;gap:8px}
+.gate button{width:60px;padding:0;font:600 16px var(--tec)}
+.gate button.on{background:var(--sig);border-color:var(--sig);color:var(--onsig)}
+table{border-collapse:collapse;font:500 16px var(--tec);text-align:center;align-self:start}
+th{border-bottom:1.5px solid var(--ink)}
+th,td{width:32px;padding:4px 0}
+th:last-child,td:last-child{border-left:1.5px solid var(--ink)}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--pale)}
+tr.now,tr.now:hover{background:var(--line)}
+tr.now.on{background:var(--sig);color:var(--onsig)}
+#th0 h3{font-size:20px;margin:14px 0 8px}#th0 p,#th1 p{max-width:70ch;margin-bottom:10px}
+#th0 b,#th1 b{color:var(--ink);font-weight:600}
+.lvl{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.lvl svg{width:100%;max-width:320px;margin:auto}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;min-height:48px;padding:13px 0;color:var(--soft);font-weight:500}summary:hover,details[open] summary{color:var(--ink)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:0 0 14px;color:var(--soft)}dd{margin:0}
+dt,.law{font:500 18px/1.5 var(--tec);color:var(--sig)!important}
+.scroll{overflow-x:auto;margin-bottom:12px}
+#dm th,#dm td{width:auto;padding:5px 10px;border-left:0}#dm th:nth-child(3),#dm td:nth-child(3),#dm th:nth-child(5),#dm td:nth-child(5){border-left:1.5px solid var(--ink)}
+#dm th{color:var(--ink);white-space:nowrap}#dm tbody tr{cursor:auto;background:none}#dm td{color:var(--soft)}#dm td.h{color:var(--sig);font-weight:600}
+.nota{color:var(--soft);font:500 20px var(--tec);margin:4px 0 8px}.nota b{font-size:64px;font-weight:600;line-height:1.1;color:var(--sig)}
+.close{width:100%;margin-top:8px}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px}.set{grid-template-columns:minmax(0,1fr);gap:8px}}
+@media(max-width:580px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:18px;padding-block:20px}.hero svg{order:-1;max-width:min(210px,30dvh)}}
+@media(max-width:640px){.lvl{grid-template-columns:minmax(0,1fr);gap:6px}#dm th,#dm td{padding:5px 7px;font-size:15px}
+
+.sy{margin-bottom:8px}
+.lv{flex-direction:column;gap:20px}
+.lv button{flex:none;display:grid;grid-template-columns:56px 1fr;column-gap:16px;text-align:start;justify-items:start;padding:0;min-height:56px}
+.lv b{grid-row:1/3;margin:0}.lv span{align-self:end}.lv small{align-self:start}
+.lv button::before,.lv button.lit::before{top:-20px;left:27px;right:auto;width:0;height:20px;border-top:0;border-left:2px dashed var(--line)}
+.lv button.lit::before{left:26px;border-left:4px solid var(--sig)}
+header{padding-inline:12px}header button{padding:0 11px}#bLev{width:44px}#bLev span{display:none}
+#pips{order:9;flex-basis:100%;margin:0;gap:4px;font-size:13px}#pips i{flex:1;height:5px;border-width:1px}
+footer{flex-direction:column;align-items:stretch;gap:7px;padding:8px 12px}#msg{min-height:42px;flex:none}#go{font-size:18px}
+
+.gate{grid-template-columns:62px minmax(0,1fr) auto;gap:10px}.gate svg{width:62px;height:93px}.gate button{width:52px}th,td{width:28px}}
+</style>
+</head>
+<body class="home">
+<div id="home"><button id="bLang"></button>
+<section class="hero"><div class="wrap"><div>
+<h1>Compuertas High</h1>
+<p>Elegí las entradas y llevá la salida a 1. Los circuitos salen al azar y hay un solo intento: primero se razona, después se prueba.</p>
+<div class="acts"><button class="main" id="cont">Paso a paso</button><button id="bTab">Completar tabla</button><button id="bDay">Resolver circuitos</button><button id="bLv">Niveles</button><button id="bHelp">Teoría</button></div>
+</div><svg id="pic" viewBox="32 0 276 292" role="img" aria-label="Circuito con la salida en 1"></svg></div></section>
+<!-- Donaciones: solo en la web, no va en la app -->
+<div id="don"><span>¿Te sirvió el juego?</span><a href="https://cafecito.app/fgzone" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5ZM17 10.5h1.5a2.5 2.5 0 0 1 0 5H17"/><path class="hu" d="M8 6c-1-1.2 1-1.8 0-3.2M12.5 6c-1-1.2 1-1.8 0-3.2"/></svg>Invitame un cafecito</a></div>
+</div>
+<div id="levels"><header><button id="bHome">← Inicio</button></header><div class="wrap"><h1>Niveles</h1><div id="sets"></div></div></div>
+<div id="game">
+<header><button id="bLev"></button><span id="lab"></span><span id="pips" role="img"></span><button id="bHelp2">Teoría</button><button id="bSnd" aria-pressed="true"></button></header>
+<div id="mid"><main id="stage"><svg id="svg" role="group" aria-label="Circuito"></svg></main><div id="tt" hidden></div></div>
+<footer><p id="msg" aria-live="polite"></p><div id="ex"></div>
+<div id="bar"><button id="probe" aria-pressed="false"></button><button id="sol" hidden>Ver solución</button><button class="main" id="go">Probar</button></div></footer>
+</div>
+
+<dialog id="dHelp"><h2 id="hT" tabindex="-1" autofocus style="outline:0"></h2>
+<div id="th0"><h3>El 0 y el 1</h3>
+<div class="lvl"><div><p>En un circuito digital, cada cable tiene solo dos estados posibles, y cada uno es una tensión:</p>
+<p><b>0 es el nivel bajo</b> (<i>low</i>): cerca de 0 volt.<br><b>1 es el nivel alto</b> (<i>high</i>): cerca de la tensión de alimentación, por ejemplo 5 volt.</p>
+<p>De ahí viene el nombre del juego: hay que llevar la salida a <i>high</i>.</p></div>
+<svg viewBox="0 0 300 130" role="img" aria-label="Señal que alterna entre 0 volt y 5 volt"><path class="w off" d="M52 30H296M52 100H296"/><path class="w on" d="M52 100H92V30H142V100H172V30H242V100H296" style="stroke-linejoin:miter"/><text class="lb" x="0" y="35">5 V</text><text class="lb" x="0" y="105">0 V</text><g text-anchor="middle"><text class="lb" x="72" y="124">0</text><text class="lb" x="117" y="20">1</text><text class="lb" x="157" y="124">0</text><text class="lb" x="207" y="20">1</text><text class="lb" x="269" y="124">0</text></g></svg></div>
+<h3>Las seis compuertas</h3></div>
+<p id="hP"></p><div id="hG"></div>
+<div id="th1">
+<details><summary>Opcional: cómo leer una expresión</summary>
+<p>Es la fórmula que aparece debajo de cada circuito cuando terminás. Usa cuatro signos:</p>
+<dl><dt>A·B</dt><dd>A <b>y</b> B: es una AND.</dd><dt>A + B</dt><dd>A <b>o</b> B: es una OR. No es la suma común, porque acá 1 + 1 = 1.</dd><dt><span class="o">A</span></dt><dd>A <b>negada</b>: es una NOT.</dd><dt>A ⊕ B</dt><dd>A <b>distinta de</b> B: es una XOR.</dd></dl>
+<p><b>En qué orden se resuelve:</b> primero los paréntesis y lo que está debajo de una raya, después el punto y al final el +.</p>
+<p><b>Ejemplo:</b> S = A + B·<span class="o">C</span>, con A = 0, B = 1 y C = 0. La C negada vale 1, entonces B·<span class="o">C</span> = 1·1 = 1, y S = 0 + 1 = 1.</p></details>
+<details><summary>Opcional: leyes de De Morgan</summary>
+<p>Dicen cómo repartir una negación que abarca a dos variables: se niega cada una y se cambia el signo del medio.</p>
+<p class="law"><span class="o">A·B</span> = <span class="o">A</span> + <span class="o">B</span></p><p class="law"><span class="o">A + B</span> = <span class="o">A</span>·<span class="o">B</span></p>
+<p>Por eso una NAND hace lo mismo que una OR con las entradas negadas, y una NOR lo mismo que una AND con las entradas negadas. En la tabla, las dos columnas de cada ley coinciden en todas las filas:</p>
+<div class="scroll"><table id="dm"><thead><tr><th>A</th><th>B</th><th><span class="o">A·B</span></th><th><span class="o">A</span> + <span class="o">B</span></th><th><span class="o">A + B</span></th><th><span class="o">A</span>·<span class="o">B</span></th></tr></thead><tbody></tbody></table></div>
+<p><b>El error típico:</b> <span class="o">A·B</span> no es igual a <span class="o">A</span>·<span class="o">B</span>. Con A = 0 y B = 1, la primera da 1 y la segunda da 0.</p></details></div>
+<button class="close main" id="hC">Entendido</button></dialog>
+<dialog id="dDay"><h2>Ronda terminada</h2><div class="nota"><b id="dN"></b> de 10</div><p id="dP"></p><button class="close main" id="dAgain">Otra ronda</button><button class="close" id="dC">Volver al inicio</button></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+/* ---------- Idioma ----------
+ T('español','english'). En la app manda el idioma del celular; en la web arranca en español. */
+const EN=(()=>{let l;try{l=JSON.parse(localStorage.getItem('queprenda1')).lang}catch{}return(l||(window.App&&!/^es/i.test(navigator.language)?'en':'es'))=='en'})(),T=(es,en)=>EN?en:es;
+if(EN){
+ document.documentElement.lang='en';
+ const put=(s,h)=>{const e=document.querySelector(s);if(e)e.innerHTML=h},aria=(s,h)=>document.querySelector(s).setAttribute('aria-label',h);
+ put('.hero p','Set the inputs to bring the output to 1. Circuits are random and you get a single try: think first, then test.');
+ put('#bTab','Fill the table');put('#bDay','Solve circuits');put('#bLv','Levels');put('#bHelp','Theory');put('#bHelp2','Theory');
+ put('#don span','Did you enjoy the game?');const d=document.querySelector('#don a');if(d)d.lastChild.data='Buy me a cafecito';
+ put('#bHome','← Home');put('#levels h1','Levels');put('#sol','Show solution');put('#hC','Got it');
+ put('#dDay h2','Round complete');put('#dAgain','Another round');put('#dC','Back to home');$('dN').nextSibling.data=' out of 10';
+ aria('#pic','Circuit with its output at 1');aria('#svg','Circuit');aria('#th0 svg','Signal switching between 0 volts and 5 volts');
+ const A='<span class="o">A</span>',B='<span class="o">B</span>',C='<span class="o">C</span>',AB='<span class="o">A·B</span>';
+ const x=['0 and 1',
+ 'In a digital circuit, each wire has only two possible states, and each one is a voltage:',
+ '<b>0 is the low level</b>: close to 0 volts.<br><b>1 is the high level</b>: close to the supply voltage, for example 5 volts.',
+ 'That is where the name comes from: <i>compuertas</i> is Spanish for gates, and you have to bring the output to <i>high</i>.',
+ 'The six gates',
+ 'Optional: how to read an expression',
+ 'It is the formula shown with each circuit once you finish it. It uses four signs:',
+ 'A <b>and</b> B: an AND.','A <b>or</b> B: an OR. It is not ordinary addition, because here 1 + 1 = 1.','<b>Not</b> A: a NOT.','A <b>different from</b> B: an XOR.',
+ '<b>Order of operations:</b> first the parentheses and whatever is under a bar, then the dot, and the + last.',
+ `<b>Example:</b> S = A + B·${C}, with A = 0, B = 1 and C = 0. Not C is 1, so B·${C} = 1·1 = 1, and S = 0 + 1 = 1.`,
+ "Optional: De Morgan's laws",
+ 'They tell you how to split a negation that covers two variables: negate each one and swap the sign between them.',
+ 'That is why a NAND does the same as an OR with negated inputs, and a NOR the same as an AND with negated inputs. In the table, the two columns of each law match in every row:',
+ `<b>The typical mistake:</b> ${AB} is not the same as ${A}·${B}. With A = 0 and B = 1, the first gives 1 and the second gives 0.`];
+ document.querySelectorAll('#th0 h3,#th0 p,#th1 summary,#th1 p:not(.law),#th1 dd').forEach((e,i)=>e.innerHTML=x[i]);
+}
+/* ---------- Compuertas ---------- */
+const G={
+ NOT:{f:a=>1-a[0],r:T('Da vuelta lo que llega: 0 pasa a 1 y 1 pasa a 0.','Flips what comes in: 0 becomes 1 and 1 becomes 0.')},
+ AND:{f:a=>+a.every(v=>v),r:T('Da 1 solo si todas las entradas son 1.','Gives 1 only if every input is 1.')},
+ OR:{f:a=>+a.some(v=>v),r:T('Da 1 si al menos una entrada es 1.','Gives 1 if at least one input is 1.')},
+ NAND:{f:a=>+!a.every(v=>v),r:T('Una AND al revés: da 0 solo si todas son 1.','A reversed AND: gives 0 only if every input is 1.')},
+ NOR:{f:a=>+!a.some(v=>v),r:T('Una OR al revés: da 1 solo si todas son 0.','A reversed OR: gives 1 only if every input is 0.')},
+ XOR:{f:a=>a[0]^a[1],r:T('Da 1 solo si las dos entradas son distintas.','Gives 1 only if the two inputs are different.')}};
+/* ---------- Niveles ----------
+ g compuertas, f compuerta que tiene que aparecer, n entradas, L patas de abajo
+ (si L>n hay entradas compartidas), t compuertas de 3 patas,
+ m ayuda: 2 cables en vivo, 1 solo cables de entrada, 0 a ciegas, nu compuertas nuevas */
+const B=['NOT','AND','OR'],ALL=['NOT','AND','OR','NAND','NOR','XOR'];
+const LV=[
+ {name:T('AND y NOT','AND and NOT'),g:['NOT','AND'],f:'AND',n:3,L:3,m:2,nu:['AND','NOT']},
+ {name:'OR',g:B,f:'OR',n:3,L:3,m:2,nu:['OR']},
+ {name:T('Menos ayuda','Less help'),g:B,f:'OR',n:4,L:4,m:1},
+ {name:T('Sin cables','No wires'),g:B,f:'OR',n:4,L:4,m:0},
+ {name:T('Cinco entradas','Five inputs'),g:B,f:'OR',n:5,L:5,m:0},
+ {name:'NAND',g:[...B,'NAND'],f:'NAND',n:3,L:3,m:2,nu:['NAND']},
+ {name:T('NAND sin cables','NAND, no wires'),g:[...B,'NAND'],f:'NAND',n:4,L:4,m:0},
+ {name:'NOR',g:[...B,'NOR'],f:'NOR',n:3,L:3,m:2,nu:['NOR']},
+ {name:T('NOR y NAND','NOR and NAND'),g:['NOT','AND','NAND','NOR'],f:'NOR',n:5,L:5,m:0},
+ {name:'XOR',g:[...B,'XOR'],f:'XOR',n:3,L:3,m:2,nu:['XOR']},
+ {name:T('XOR y otras tres','XOR and three more'),g:[...B,'XOR'],f:'XOR',n:4,L:4,m:1},
+ {name:T('XOR sin cables','XOR, no wires'),g:[...B,'XOR'],f:'XOR',n:5,L:5,m:0},
+ {name:T('Las seis compuertas','All six gates'),g:ALL,n:5,L:5,m:0},
+ {name:T('Entradas compartidas','Shared inputs'),g:ALL,n:4,L:6,m:0},
+ {name:T('Compuertas de 3 entradas','3-input gates'),g:ALL,n:5,L:7,t:1,m:0},
+ {name:T('Sin fin','Endless'),g:ALL,n:6,L:8,t:1,m:0,need:Infinity}];
+const MAX={3:3,4:3,5:4,6:6}; // soluciones permitidas, de 8, 16, 32 y 64
+const HELP=[T('A ciegas: los cables se pintan recién al probar.','Blind: wires only light up when you test.'),T('Solo se pintan los cables que salen de las entradas.','Only the wires coming out of the inputs light up.'),T('Práctica: los cables se pintan en vivo.','Practice: wires light up live.')];
+const need=l=>l.need||(l.m==2?2:3);
+/* ---------- Generador ---------- */
+const walk=(n,f)=>{(n.k||[]).forEach(c=>walk(c,f));f(n)};
+const ev=(n,v)=>n.t=='IN'?v[n.i]:G[n.t].f(n.k.map(c=>ev(c,v)));
+const bits=(x,n)=>Array.from({length:n},(_,i)=>x>>i&1);
+function build(L,c,r){
+ let n;
+ if(L==1)n={t:'IN'};
+ else{
+  const k=c.t&&L>2&&r()<.4?3:2,ts=c.g.filter(t=>t!='NOT'&&(k==2||t!='XOR'));
+  const cuts=new Set;while(cuts.size<k-1)cuts.add(1+Math.floor(r()*(L-1)));
+  const e=[0,...[...cuts].sort((a,b)=>a-b),L];
+  n={t:ts[Math.floor(r()*ts.length)],k:e.slice(1).map((x,i)=>build(x-e[i],c,r))};
+ }
+ if(r()<(L==1?.32:.14)&&n.t!='NAND'&&n.t!='NOR')n={t:'NOT',k:[n]};
+ return n;
+}
+function gen(c,r=Math.random,last=''){
+ for(;;){
+  const root=build(c.L,c,r),lv=[],par=new Map;
+  walk(root,n=>{if(n.t=='IN')lv.push(n);(n.k||[]).forEach(q=>par.set(q,n))});
+  const own=n=>{let p=par.get(n);while(p&&p.t=='NOT')p=par.get(p);return p};
+  // une patas vecinas de compuertas distintas: así los cables nunca se cruzan
+  const ok=[];for(let i=0;i+1<lv.length;i++)if(own(lv[i])!=own(lv[i+1]))ok.push(i);
+  const join=new Set;let m=c.L-c.n;
+  while(m&&ok.length){const i=ok.splice(Math.floor(r()*ok.length),1)[0];if(!join.has(i-1)&&!join.has(i+1)){join.add(i);m--}}
+  if(m)continue;
+  let id=-1;lv.forEach((n,i)=>{if(!join.has(i-1))id++;n.i=id;n.s=i});
+  const types=new Set;let three=0;
+  walk(root,n=>{n.r=n.k?Math.max(...n.k.map(q=>q.r))+1:0;if(n.k){types.add(n.t);three|=n.k.length==3}});
+  if(root.r>5||root.r<(c.rm||0)||(c.f&&!types.has(c.f))||(c.t&&!three))continue;
+  types.delete('NOT');if(types.size<(c.ty||(c.n>3?2:0)))continue;
+  const N=1<<c.n,o=[];for(let x=0;x<N;x++)o.push(ev(root,bits(x,c.n)));
+  const sols=o.flatMap((v,x)=>v?[x]:[]);
+  if(c.free?sols.length<2||sols.length>N-2:!sols.length||sols.length>(c.mx||MAX[c.n])||o[0]||o[N-1])continue;
+  // todas las entradas tienen que influir
+  if(!bits(0,c.n).every((_,i)=>o.some((v,x)=>v!=o[x^1<<i])))continue;
+  const sig=JSON.stringify(root);if(sig==last)continue;
+  let q=0;walk(root,n=>n.id=q++);
+  return{root,n:c.n,L:c.L,sols,sig};
+ }
+}
+const seeded=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* Busca la compuerta que seguro estaba mal: baja solo mientras el valor necesario es obligatorio */
+function cut(n,want,v){
+ const go=(x,w)=>{const c=n.k.find(q=>ev(q,v)==x);return c&&c.k?cut(c,w,v):{n,want}};
+ if(n.t=='NOT')return n.k[0].k?cut(n.k[0],1-want,v):{n,want};
+ if(n.t=='AND'&&want||n.t=='NAND'&&!want)return go(0,1);
+ if(n.t=='OR'&&!want||n.t=='NOR'&&want)return go(1,0);
+ return{n,want};
+}
+/* ---------- Dibujo ---------- */
+const P={AND:'M-.8.8V0A.8.8 0 0 1 .8 0V.8Z',OR:'M-.85.85Q0 .45 .85.85Q.85-.2 0-.9Q-.85-.2-.85.85Z',NOT:'M-.7.7H.7L0-.5Z'};
+const BUB={NOT:-.68,NAND:-.98,NOR:-1.06};
+function shape(t,x,y,s){
+ const p=P[t]||P[t=='NAND'?'AND':'OR'],sc=p.replace(/-?\d*\.?\d+/g,q=>q+' ');
+ let h=`<g transform="translate(${x} ${y}) scale(${s})"><path vector-effect="non-scaling-stroke" d="${sc}"/>`;
+ if(t=='XOR')h+='<path class="x" vector-effect="non-scaling-stroke" d="M-.85 1.1Q0 .7 .85 1.1"/>';
+ if(t in BUB)h+=`<circle vector-effect="non-scaling-stroke" cy="${BUB[t]}" r=".17"/>`;
+ return h+'</g>';
+}
+const TOP={NOT:.85,AND:.8,OR:.9,XOR:.9,NAND:1.15,NOR:1.23};
+/* Compuerta suelta, con sus patas y nombres; v = valores de entrada o null */
+function pinned(t,v,lab=1){
+ const s=21,xs=t=='NOT'?[0]:[-.5,.5],c=q=>v?q?' on':' off':'',o=v&&G[t].f(v);
+ return xs.map((x,i)=>`<path class="w${c(v&&v[i])}" d="M${x*s} 40V${s*.62}"/>${lab?`<text class="lb" text-anchor="middle" x="${x*s}" y="57">${LET[i]}</text>`:''}`).join('')
+ +`<path class="w${c(o)}" d="M0 ${-s*TOP[t]+2}V-42"/>${lab?'<text class="lb" text-anchor="middle" y="-47">S</text>':''}<g class="g">${shape(t,0,0,s)}</g>`;
+}
+function lamp(x,y,s,st){
+ const on=st=='on',c=st=='bad'?'var(--bad)':on?'#0b0d12':'var(--ink)',v=on?1:st=='bad'||st=='zero'?0:'?';
+ return`${on?`<circle cx="${x}" cy="${y}" r="${s*54}" fill="#ffd400" opacity=".35"/>`:''}<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="${c}" stroke-width="2.6"><circle r="32" fill="${on?'var(--lamp)':'var(--fill)'}"/><path d="M-22.6-22.6L22.6 22.6M22.6-22.6L-22.6 22.6"/></g><text class="lb" x="${x+s*32+16}" y="${y+6}">S = ${v}</text>`;
+}
+/* Expresión booleana, con la negación como raya arriba */
+const LET='ABCDEFGH';
+function ex(n){
+ if(!n.k)return LET[n.i];
+ const op=n.t=='XOR'?' ⊕ ':/AND/.test(n.t)?'·':' + ';
+ const b=n.t=='NOT'?ex(n.k[0]):n.k.map(c=>c.t=='XOR'||c.t=='OR'||c.t=='AND'&&n.t=='XOR'?`(${ex(c)})`:ex(c)).join(op);
+ return n.t[0]=='N'?`<span class="o">${b}</span>`:b;
+}
+/* ---------- Estado ---------- */
+const KEY='queprenda1';
+let S={lv:0,max:0,st:0,stars:0,pr:3,clean:0,miss:{},rec:0,snd:1,seen:0,cur:null,day:null};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch{}
+const done0=(()=>{if(!S.done){S.done={};for(let i=0;i<S.max;i++)S.done[i]=1}S.sn=S.sn||{};S.nt=S.nt||0;S.nc=S.nc||0;while(S.lv&&!S.done[S.lv]&&!S.done[S.lv-1]){S.lv--;S.st=0}})(),save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+let C,inp,phase='play',step=-1,known=new Set,bad=null,picking=0,used=0,day=0,face='sleep',next=null;
+/* Resolver circuitos: rm pisos mínimos, ty tipos distintos mínimos, mx soluciones como máximo */
+const DAY=[{n:5,L:6,mx:3},{n:5,L:7,mx:3},{n:6,L:8,mx:4},{n:6,L:9,mx:4,t:1},{n:7,L:9,mx:6,t:1}].map(c=>({g:ALL,m:0,rm:4,ty:3,...c}));
+/* Completar tabla: rondas de 5, siempre 3 entradas (8 filas), cada vez más complicadas */
+let tab=0,ans=[],tr=[];
+const TB=[{g:B,L:3,nm:1},{g:ALL,L:3},{g:ALL,L:4},{g:ALL,L:5},{g:ALL,L:5,t:1,ty:3,rm:3}].map(c=>({...c,n:3,m:0,free:1}));
+const row=i=>bits(i,3).reverse(),sel=()=>inp[0]*4+inp[1]*2+inp[2];
+const cfg=()=>tab?TB[tr.length]:day?DAY[S.day.r.length]:LV[S.lv];
+let ac;function beep(f,t=0,d=.12){if(!S.snd)return;try{ac=ac||new AudioContext;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch{}}
+
+function vis(n){ // '' = no se sabe
+ const m=cfg0.m,k=phase=='done'||phase=='run'&&n.r<=step||phase=='play'&&(m==2||m==1&&!n.k||known.has(n.id));
+ return k?(ev(n,inp)?'on':'off'):'';
+}
+let cfg0=LV[0];
+const noPick=()=>{const s=new Set([C.root.id]);let n=C.root;while(n.t=='NOT'&&n.k[0].k){n=n.k[0];s.add(n.id)}return s};
+function draw(){
+ const W=$('stage').clientWidth,H=$('stage').clientHeight;if(!W||!H||!C)return;
+ const bs=Math.min(1,H/480),top=bs*46+4,R=C.root.r,w=Math.min(W-16,C.L*112),x0=(W-w)/2,sl=w/C.L;
+ // las entradas (alto ih, borde superior it) acompañan el tamaño s de las compuertas
+ const y0=top+bs*32,fit=h=>{const q=(H-26-h-y0)/(R+.35);return[q,Math.min(sl*.46,q*.41,33)]};
+ const ih=Math.max(34,Math.min(60,fit(36)[1]*2.3)),[rh,s]=fit(ih),it=H-24-ih;
+ const Y=n=>it-2-rh*(n.r-.15),fa=document.activeElement?.id;
+ const ix=[];walk(C.root,n=>{if(!n.k)(ix[n.i]=ix[n.i]||[]).push(n.s)});
+ const IX=ix.map(a=>x0+sl*(a.reduce((p,q)=>p+q)/a.length+.5));
+ walk(C.root,n=>n.x=n.k?n.k.reduce((p,q)=>p+q.x,0)/n.k.length:x0+sl*(n.s+.5));
+ let wires='',gates='';const names=cfg0.m>0||cfg0.nm||phase=='done',np=noPick();
+ walk(C.root,n=>{
+  if(!n.k)return;
+  const y=Y(n),K=n.k.length;
+  n.k.forEach((c,i)=>{
+   const px=n.x+(K==1?0:(i/(K-1)-.5)*s*1.05),cx=c.k?c.x:IX[c.i],cy=c.k?Y(c):it+4,lo=y+rh-s*1.25,hi=y+s*.9,gp=lo-hi,gb=K<3||i==1?lo:hi+gp*.3,gt=K<3?hi+Math.min(gp*.35,s*.45):hi+(i==1?gp*.7:0);
+   wires+=`<path class="w ${vis(c)}" d="M${cx} ${cy}V${Math.max(gb,gt)}L${px} ${gt}V${y+s*(n.t=='NOT'?.6:.62)}"/>`;
+  });
+  const pk=picking&&!np.has(n.id)&&!known.has(n.id);
+  gates+=`<g class="g ${vis(n)} ${bad==n?'cut':''} ${pk?'pick':''}" data-g="${n.id}" id="g${n.id}" ${pk?`tabindex="0" role="button" aria-label="${T('Medir','Probe')} ${n.t}"`:`aria-label="${n.t}"`}><circle cx="${n.x}" cy="${y}" r="${Math.max(s,20)}" style="fill:transparent;stroke:none"/>${shape(n.t,n.x,y,s)}${names&&n.t!='NOT'?`<text x="${n.x}" y="${y+s*.38}" font-size="${n.t=='NAND'?Math.max(9.5,s*.46):Math.max(11,s*.5)}">${n.t}</text>`:''}</g>`;
+ });
+ const ry=Y(C.root),bx=W/2;
+ wires+=`<path class="w ${vis(C.root)}" d="M${C.root.x} ${ry}V${ry-s*1.35}L${bx} ${Math.min(y0+4,ry-s*1.35)}V${y0}"/>`;
+ const iw=Math.min(sl-6,ih*1.04);
+ const ins=IX.map((x,i)=>`<g class="in ${inp[i]?'on':''}" id="i${i}" data-i="${i}" tabindex="0" role="switch" aria-checked="${!!inp[i]}" aria-label="${T('Entrada','Input')} ${LET[i]}"><rect x="${x-iw/2}" y="${it}" width="${iw}" height="${ih}" rx="5"/><rect x="${x-sl/2}" y="${it-4}" width="${sl}" height="${ih+28}" style="fill:transparent;stroke:none"/><text x="${x}" y="${it+ih/2+ih*.155}" style="font-size:${ih*.44}px">${inp[i]}</text></g><text class="lb" text-anchor="middle" x="${x}" y="${H-7}" style="pointer-events:none">${LET[i]}</text>`).join('');
+ $('svg').innerHTML=lamp(bx,top,bs,face)+wires+gates+ins;
+ if(fa&&/^[ig]\d/.test(fa))$(fa)?.focus();
+}
+// la expresión va en la esquina del circuito, o abajo en celular
+function exAt(){const w=innerWidth>640?$('stage'):document.querySelector('footer'),e=$('ex');if(e.parentNode!=w)w==$('stage')?w.append(e):$('bar').before(e)}
+function five(p,a){p.innerHTML=[0,1,2,3,4].map(i=>`<i class="${i in a?a[i]?'y':'n':''}"></i>`).join('');p.setAttribute('aria-label',a.filter(x=>x).length+T(' aciertos',' correct'))}
+function ui(){
+ const l=cfg0,p=$('pips');
+ $('bLev').innerHTML=`← <span>${day||tab?T('Inicio','Home'):T('Niveles','Levels')}</span>`;$('bLev').setAttribute('aria-label',day||tab?T('Volver al inicio','Back to home'):T('Volver a niveles','Back to levels'));exAt();
+ $('tt').hidden=!tab;$('mid').className=tab?'wide':'';
+ if(tab){drawT();$('lab').innerHTML=`<b>${T('Completar tabla','Fill the table')}</b><br>${T('Tabla','Table')} ${tr.length+(phase=='done'?0:1)} ${T('de','of')} 5`;five(p,tr.map(x=>+(x==2)))}
+ else if(day){
+  $('lab').innerHTML=`<b>${T('Resolver circuitos','Solve circuits')}</b><br>${T('Circuito','Circuit')} ${Math.min(5,S.day.r.length+(phase=='done'?0:1))} ${T('de','of')} 5`;
+  five(p,S.day.r);
+ }else{
+  const N=need(l);
+  $('lab').innerHTML=`<b>${T('Nivel','Level')} ${S.lv+1}</b><br>${l.name}`;
+  p.innerHTML=N==Infinity?T(`Racha ${S.st}, récord ${S.rec}`,`Streak ${S.st}, best ${S.rec}`):[...Array(N)].map((_,i)=>`<i class="${i<S.st||next=='up'?'y':''}"></i>`).join('');p.setAttribute('aria-label',T(`Racha ${S.st}`,`Streak ${S.st}`));
+ }
+ $('ex').innerHTML=phase=='done'?'S = '+ex(C.root):'';
+ $('go').textContent=phase=='done'?(next=='up'?T('Siguiente nivel','Next level'):next=='end'?T('Ver resultado','See result'):T('Otro circuito','Another circuit')):T('Probar','Test');
+ $('go').disabled=phase=='run';
+ $('probe').hidden=phase=='done'||day||tab||l.m==2;$('probe').textContent=T(`Sonda: ${S.pr}`,`Probe: ${S.pr}`);$('probe').disabled=phase!='play'||!S.pr;$('probe').setAttribute('aria-pressed',!!picking);
+ if(tab){const f=ans.filter(a=>a===null).length;$('go').textContent=phase=='done'?next=='end'?T('Ver resultado','See result'):T('Siguiente tabla','Next table'):f?T(f==1?'Falta 1 fila':`Faltan ${f} filas`,f==1?'1 row left':`${f} rows left`):T('Corregir','Check');$('go').disabled=phase!='done'&&f>0}
+ $('sol').hidden=!(phase=='done'&&face=='bad');
+ $('bSnd').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z"/><path d="${S.snd?'M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11':'M17 9.5l5 5M22 9.5l-5 5'}"/></svg>`;$('bSnd').title=S.snd?T('Silenciar','Mute'):T('Activar sonido','Turn sound on');$('bSnd').setAttribute('aria-label',T('Sonido','Sound'));$('bSnd').setAttribute('aria-pressed',!!S.snd);
+}
+const say=t=>$('msg').textContent=t;
+const all=()=>{draw();ui();save()};
+function fresh(){
+ cfg0=cfg();phase='play';step=-1;known.clear();bad=null;picking=0;used=0;face='sleep';next=null;
+ if(tab||day)C=gen(cfg0,Math.random,C?.sig);
+ else if(S.cur&&S.cur.lv==S.lv)C=S.cur.C;
+ else{C=gen(cfg0,Math.random,C?.sig);S.cur={lv:S.lv,C}}
+ inp=bits(0,C.n);ans=Array(8).fill(null);
+ say(HELP[cfg0.m]+(cfg0.m==2?T(' Elegí las entradas y probá.',' Set the inputs and test.'):T(' Pensalo antes: hay un solo intento.',' Think it through: you get one try.')));
+ if(tab)say(T('¿Cuánto vale S en cada fila? Tocá la columna S para poner 0 o 1. Al elegir una fila, sus valores pasan al circuito.','What is S in each row? Tap the S column to set 0 or 1. Picking a row sends its values to the circuit.'));
+ all();
+}
+function toggle(i){
+ if(phase=='run')return;
+ if(tab){const v=[...inp];v[i]^=1;return pickRow(v)}
+ inp[i]^=1;known.clear();beep(inp[i]?520:390,0,.06);
+ if(phase=='done'){bad=null;face=ev(C.root,inp)?'on':'zero';say(T('Ahora podés tocar las entradas y ver cómo cambia. Ya no suma ni resta.','Now you can tap the inputs and watch what changes. It no longer counts.'))}
+ draw();
+}
+function pickRow(v){inp=v;if(phase=='done')face=ev(C.root,inp)?'on':'zero';draw();ui()}
+function drawT(){
+ const fa=document.activeElement?.id,d=phase=='done';
+ $('tt').innerHTML='<table aria-label="'+T('Tabla de verdad para completar','Truth table to fill in')+'"><thead><tr><th>A</th><th>B</th><th>C</th><th>S</th></tr></thead><tbody>'+ans.map((a,i)=>{const q=row(i),ok=ev(C.root,q),no=d&&a!=ok,v=d?ok:a;return`<tr data-r="${i}" class="${i==sel()?'now':''}">${q.map(x=>`<td>${x}</td>`).join('')}<td><button id="s${i}" class="${no?'no':v===null?'':'v'+v}" aria-label="S ${T('con','with')} A ${q[0]}, B ${q[1]}, C ${q[2]}: ${v===null?T('vacío','empty'):v}${no?T(', fallaste',', wrong'):''}">${v===null?'':v}</button></td></tr>`}).join('')+'</tbody></table>';
+ if(/^s\d$/.test(fa||''))$(fa)?.focus();
+}
+$('tt').onclick=e=>{
+ const q=e.target.closest('tbody tr');if(!q)return;const i=+q.dataset.r;
+ if(phase=='play'&&e.target.closest('button')){ans[i]=ans[i]===null?0:1-ans[i];beep(ans[i]?520:390,0,.06)}
+ pickRow(row(i));
+};
+const dec=x=>EN?String(x):String(x).replace('.',',');
+function grade(){
+ if(ans.includes(null))return;
+ const bad=ans.flatMap((a,i)=>a!=ev(C.root,row(i))?[i]:[]);phase='done';tr.push(Math.max(0,2-bad.length/2)); // cada tabla vale 2 y cada fila mal resta 0,5: al azar no se aprueba
+ if(tr.length==5)next='end';
+ if(bad.length){beep(180,0,.3);say(T(`Acertaste ${8-bad.length} de 8: suma ${dec(tr[tr.length-1])} de 2. En rojo quedaron las filas que fallaron, ya con el valor correcto. Tocá cada una para seguir la señal en el circuito.`,`${8-bad.length} of 8 right: ${dec(tr[tr.length-1])} out of 2. The rows you missed are in red, now with the correct value. Tap each one to follow the signal through the circuit.`))}
+ else{S.stars+=3;[523,659,784].forEach((f,i)=>beep(f,i*.09,.25));say(T('Tabla completa: suma 2 de 2. Tocá las filas para ver la señal en cada caso.','Table complete: 2 out of 2. Tap the rows to see the signal in each case.'))}
+ pickRow(row(bad[0]??0));save();
+}
+function test(){
+ phase='run';step=-1;picking=0;ui();
+ const slow=matchMedia('(prefers-reduced-motion:reduce)').matches?60:420;
+ const tick=()=>{step++;draw();if(step<C.root.r){beep(260+step*70);setTimeout(tick,slow)}else setTimeout(finish,slow)};tick();
+}
+function finish(){
+ const win=ev(C.root,inp),tut=cfg0.m==2;let t;phase='done';
+ if(win){
+  face='on';[523,659,784].forEach((f,i)=>beep(f,i*.09,.25));
+  t=[T('Correcto: la salida está en 1.','Correct: the output is 1.')];
+  if(!day){
+   S.st++;const e=tut?1:used?1:3;S.stars+=e;
+   if(!tut&&!used&&++S.clean%3==0&&S.pr<5){S.pr++;t.push(T('Recuperás una sonda.','You get a probe back.'))}
+   S.rec=Math.max(S.rec,cfg0.need?S.st:0);
+   if(S.st>=need(cfg0)){next='up';t.push(T(`Nivel ${S.lv+1} superado: se activa el ${S.lv+2}.`,`Level ${S.lv+1} complete: level ${S.lv+2} is now open.`))}
+  }
+ }else{
+  face='bad';beep(180,0,.3);
+  const c=cut(C.root,1,inp),v=c.n.k.map(q=>ev(q,inp));bad=c.n;
+  S.miss[c.n.t]=(S.miss[c.n.t]||0)+1;
+  t=[T(`Salida en 0. En la ${c.n.t} marcada tenía que salir ${c.want} y salió ${1-c.want}, con ${v.length>1?'entradas '+v.join(', '):'entrada '+v[0]}.`,`Output is 0. The marked ${c.n.t} had to give ${c.want} but gave ${1-c.want}, with ${v.length>1?'inputs '+v.join(', '):'input '+v[0]}.`),G[c.n.t].r];
+  if(!day&&!tut&&S.st){S.st--;t.push(T('La racha baja uno.','Your streak drops by one.'))}
+ }
+ if(day){S.day.r.push(+!!win);if(S.day.r.length==5)next='end'}
+ else{S.cur=null;if(next=='up'){S.done[S.lv]=1;S.lv++;S.st=0;S.max=Math.max(S.max,S.lv);const k=S.lv;S.lv=k-1;up=k}}
+ say(t.join(' '));
+ if(next=='up'){draw();ui();S.lv=up;save();S.lv=up-1}else all();
+}
+let up=0;
+function go(){
+ if(tab)return phase!='done'?grade():next=='end'?showDay():fresh();
+ if(phase=='play')test();
+ else if(phase=='done'){
+  if(next=='end')return showDay();
+  if(next=='up'){S.lv=up;fresh();first()}else fresh();
+ }
+}
+function pick(id){
+ if(!picking||known.has(id)||noPick().has(id))return;
+ known.add(id);S.pr--;used=1;picking=0;beep(880,0,.08);
+ let g;walk(C.root,n=>{if(n.id==id)g=n});
+ say(T(`De esa ${g.t} sale ${ev(g,inp)} con estas entradas. Si las cambiás, la medición se borra.`,`That ${g.t} gives ${ev(g,inp)} with these inputs. If you change them, the reading is cleared.`));all();
+}
+/* ---------- Ventanas ---------- */
+function gatesUI(ts){
+ $('hG').innerHTML=ts.map(t=>{
+  const n=t=='NOT'?1:2,v=[...'AB'].slice(0,n);
+  const rows=[...Array(1<<n)].map((_,x)=>bits(x,n).reverse());
+  return`<div class="gate" data-t="${t}"><svg viewBox="-40 -60 80 120" aria-hidden="true"></svg><div><h3>${t}</h3><div class="fx">S = ${ex({t,k:v.map((_,i)=>({i}))})}</div><p>${G[t].r}</p><div class="sw">${v.map(a=>`<button data-n="${a}" data-b="0"></button>`).join('')}</div></div><table aria-label="${T('Tabla de verdad de','Truth table for')} ${t}"><thead><tr>${v.map(a=>`<th>${a}</th>`).join('')}<th>S</th></tr></thead><tbody>${rows.map(q=>`<tr data-r="${q.join('')}">${q.map(a=>`<td>${a}</td>`).join('')}<td>${G[t].f(q)}</td></tr>`).join('')}</tbody></table></div>`}).join('');
+ $('hG').querySelectorAll('.gate').forEach(calc);
+}
+function calc(d){
+ const b=[...d.querySelectorAll('button')],v=b.map(x=>+x.dataset.b);
+ b.forEach(x=>{x.textContent=x.dataset.n+' = '+x.dataset.b;x.className=x.dataset.b=='1'?'on':''});
+ d.querySelector('svg').innerHTML=pinned(d.dataset.t,v);
+ d.querySelectorAll('tbody tr').forEach(q=>q.className=q.dataset.r==v.join('')?'now'+(G[d.dataset.t].f(v)?' on':''):'');
+}
+$('hG').onclick=e=>{const b=e.target.closest('button'),q=e.target.closest('tbody tr'),d=e.target.closest('.gate');if(b)b.dataset.b=1-b.dataset.b;else if(q)d.querySelectorAll('button').forEach((x,i)=>x.dataset.b=q.dataset.r[i]);else return;calc(d)};
+$('dm').tBodies[0].innerHTML=[0,1,2,3].map(x=>{const a=x>>1,b=x&1;return'<tr>'+[a,b,1-(a&b),(1-a)|(1-b),1-(a|b),(1-a)&(1-b)].map((v,i)=>`<td class="${i>1&&v?'h':''}">${v}</td>`).join('')+'</tr>'}).join('');
+function help(ts,h,p){$('th0').hidden=$('th1').hidden=ts!=ALL;$('th1').querySelectorAll('details').forEach(d=>d.open=false);$('hT').textContent=h;$('hP').textContent=p;gatesUI(ts);if(!$('dHelp').open)$('dHelp').showModal();$('dHelp').scrollTop=0}
+function first(){const l=LV[S.lv];if(!l.nu||S.sn[S.lv])return;S.sn[S.lv]=1;save();S.lv?help(l.nu,T('Compuerta nueva: ','New gate: ')+l.nu[0],T('Cambiá A y B, o tocá una fila de la tabla de verdad.','Change A and B, or tap a row of the truth table.')):help(l.nu,T('Llevá la salida a 1','Bring the output to 1'),T('Elegí las entradas de abajo para que la salida S, arriba, quede en 1. Se empieza con dos compuertas: cambiá A y B y seguí la fila en la tabla de verdad.','Set the inputs at the bottom so that the output S, at the top, becomes 1. You start with two gates: change A and B and follow the row in the truth table.'))}
+const SETS=[[T('Básicas','Basic'),T('NOT, AND y OR','NOT, AND and OR'),['NOT','AND','OR'],0,5],[T('Negadas','Negated'),T('NAND y NOR','NAND and NOR'),['NAND','NOR'],5,9],[T('Exclusiva','Exclusive'),'XOR',['XOR'],9,12],[T('Combinadas','Combined'),T('Las seis juntas, con entradas compartidas','All six together, with shared inputs'),[],12,16]];
+const at=()=>next=='up'?up:S.lv;
+function home(){
+ const n=Object.keys(S.done).length,cur=at();
+ $('cont').textContent=!n&&!cur?T('Paso a paso','Step by step'):T(`Paso a paso: nivel ${cur+1}`,`Step by step: level ${cur+1}`);
+ $('sets').innerHTML=SETS.map(([h,d,g,a,b])=>`<section class="set"><div><h2>${h}</h2><p>${d}</p><div class="sy">${g.map(t=>`<svg viewBox="-32 -44 64 86" role="img" aria-label="${t}">${pinned(t,null,0)}</svg>`).join('')}</div></div><div class="lv">${LV.slice(a,b).map((l,j)=>{const i=a+j,op=!i||S.done[i]||S.done[i-1];return`<button data-l="${i}" class="${i==cur?'now ':''}${S.done[i]?'ok ':''}${S.done[i-1]?'lit':''}" ${op?'':'disabled'}><b>${i+1}</b><span>${l.name}</span><small>${S.done[i]?T('Superado','Complete'):[T('A ciegas','Blind'),T('Ayuda parcial','Partial help'),T('Práctica','Practice')][l.m]}</small></button>`}).join('')}</div></section>`).join('');
+}
+function show(){
+ const h=location.hash.slice(1);document.body.className=h=='juego'?'game':h=='niveles'?'levels':'home';
+ if(h=='juego'){draw();ui()}else home();
+}
+const view=h=>{if(location.hash.slice(1)!=h)location.hash=h;show()};
+function enter(i){
+ if(phase=='run')return;
+ if(i!=S.lv||day||tab||next=='up'){if(i!=S.lv||next=='up')S.st=0;day=tab=0;S.lv=i;fresh()}
+ view('juego');scrollTo(0,0);first();
+}
+function showDay(){
+ const a=tab?tr:S.day.r,ok=a.filter(x=>tab?x==2:x).length,n=tab?tr.reduce((p,q)=>p+q,0):ok*2,k=tab?'nt':'nc',rec=n>S[k];S[k]=Math.max(S[k],n);save();
+ $('dN').textContent=dec(n);
+ $('dP').textContent=(tab?T('Tablas sin errores','Tables with no mistakes'):T('Circuitos resueltos','Circuits solved'))+`: ${ok} ${T('de','of')} 5.`+(rec?T(' Es tu mejor nota.',' It is your best score.'):S[k]?T(' Tu mejor nota es ',' Your best score is ')+dec(S[k])+'.':'');$('dDay').showModal();
+}
+const leave=()=>{if(next=='up'){S.lv=up;S.st=0}};
+function startDay(){
+ if(phase=='run')return;leave();tab=0;day=1;S.day={r:[]};fresh();
+ say(T('Cinco circuitos al azar, cada vez más grandes: de 5 a 7 entradas, un intento cada uno y sin sonda.','Five random circuits, each bigger than the last: 5 to 7 inputs, one try each and no probe.'));view('juego');scrollTo(0,0);
+}
+function startTab(){
+ if(phase=='run')return;
+ leave();day=0;tab=1;tr=[];fresh();
+ view('juego');scrollTo(0,0);
+}
+$('sets').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)enter(+b.dataset.l)};
+$('cont').onclick=()=>enter(at());
+$('bLev').onclick=()=>view(day||tab?'':'niveles');
+$('bLang').textContent=T('EN','ES');$('bLang').title=T('Switch to English','Cambiar a español');$('bLang').setAttribute('aria-label',$('bLang').title);
+$('bLang').onclick=()=>{S.lang=EN?'es':'en';save();location.reload()};
+$('bHome').onclick=()=>view('');
+$('bLv').onclick=()=>{view('niveles');scrollTo(0,0)};
+$('bTab').onclick=startTab;$('bDay').onclick=startDay;
+addEventListener('hashchange',show);
+$('bHelp').onclick=$('bHelp2').onclick=()=>help(ALL,T('Teoría','Theory'),T('Cambiá A y B, o tocá una fila de la tabla de verdad.','Change A and B, or tap a row of the truth table.'));
+$('bSnd').onclick=()=>{S.snd^=1;ui();save()};
+$('hC').onclick=()=>$('dHelp').close();
+let again=0;
+$('dC').onclick=()=>$('dDay').close();$('dAgain').onclick=()=>{again=1;$('dDay').close()};
+$('dDay').onclose=()=>{if(again){again=0;tab?startTab():startDay()}else{day=tab=0;fresh();view('')}};
+$('go').onclick=go;
+$('probe').onclick=()=>{picking^=1;say(picking?T('Tocá una compuerta para medir qué sale. La última no se puede medir.','Tap a gate to read its output. The last one cannot be probed.'):HELP[cfg0.m]);draw();ui()};
+$('sol').onclick=()=>{inp=bits(C.sols[0],C.n);bad=null;face='on';say(C.sols.length==1?T('Esta es la única solución.','This is the only solution.'):T(`Esta es una de las ${C.sols.length} soluciones. Seguí el camino de la luz.`,`This is one of the ${C.sols.length} solutions. Follow the lit path.`));draw();ui()};
+const hit=t=>{const i=t.closest?.('.in'),g=t.closest?.('.pick');if(i)toggle(+i.dataset.i);else if(g)pick(+g.dataset.g);return i||g};
+$('svg').onclick=e=>hit(e.target);
+addEventListener('keydown',e=>{
+ if(document.body.className!='game'||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;
+ if((e.key==' '||e.key=='Enter')&&hit(e.target))return e.preventDefault();
+ if(e.key>='1'&&e.key<='9'&&+e.key<=C.n)toggle(e.key-1);
+ else if(e.key=='Enter'&&e.target==document.body)go();
+});
+const ro=new ResizeObserver(()=>{exAt();draw()});ro.observe($('stage'));
+window.QP={gen,ev,LV,G,cut,bits,walk,seeded,DAY,TB,get C(){return C}};
+{const W=(d,o)=>`<path class="w ${o?'on':'off'}" d="${d}"/>`,I=(x,v,l)=>`<g class="in ${v?'on':''}"><rect x="${x-24}" y="226" width="48" height="44" rx="4"/><text x="${x}" y="257">${v}</text></g><text class="lb" text-anchor="middle" x="${x}" y="288">${l}</text>`;
+$('pic').innerHTML=W('M60 226V212L87 200V180',1)+W('M140 226V212L113 200V180',1)+W('M280 226V180',0)+W('M100 165V138L167 122V100',1)+W('M280 165V138L193 122V100',1)+W('M180 85V60',1)+`<g class="g on">${shape('AND',100,168,25)}${shape('NOT',280,168,25)}${shape('AND',180,92,25)}</g>`+lamp(180,34,.8,'on').replace(/^<circle[^>]*>/,'')+I(60,1,'A')+I(140,1,'B')+I(280,0,'C')}
+fresh();show();
+}
+</script>
+</body>
+</html>
